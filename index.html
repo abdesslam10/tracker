@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a73e8" />
+  <title>Daily Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Supabase Client (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.min.js"></script>
+  <script>
+    // Injected by Netlify build (check process.env at build time)
+    // Ces variables seront remplacées lors du build
+    window.__SUPABASE_URL__ = 'https://vflyfdsitsjnsfeszxwm.supabase.co';
+    window.__SUPABASE_KEY__ = 'sb_publishable_HZiQAATJmBvNxEKmnp4Gbw_Pc49rmOA';
+
+    console.log('✅ Supabase Config loaded');
+    console.log('URL:', window.__SUPABASE_URL__.substring(0, 40) + '...');
+  </script>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="logo">Daily Tracker</h1>
+      <span class="today-label" id="todayLabel"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="streak" id="streak">🔥 <span id="streakCount">0</span> jour(s)</div>
+    </div>
+  </header>
+
+  <!-- ── BARRE DE SEMAINE ───────────────────────────────────────── -->
+  <div class="week-bar">
+    <button class="week-nav" id="prevWeek" title="Semaine précédente">&#8249;</button>
+    <span class="week-label" id="weekLabel"></span>
+    <button class="week-nav" id="nextWeek" title="Semaine suivante">&#8250;</button>
+  </div>
+
+  <!-- ── STATS ──────────────────────────────────────────────────── -->
+  <div class="stats-bar">
+    <span class="stat" id="statWeek"></span>
+    <span class="stat-sep">·</span>
+    <span class="stat" id="statRate"></span>
+  </div>
+
+  <!-- ── TABLEAU ────────────────────────────────────────────────── -->
+  <div class="table-wrap" id="tableWrap">
+    <table class="grid" id="grid">
+      <thead id="gridHead"></thead>
+      <tbody id="gridBody"></tbody>
+      <tfoot id="gridFoot"></tfoot>
+    </table>
+  </div>
+
+  <!-- ── MODAL CONFIRMATION ─────────────────────────────────────── -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <p id="confirmMsg">Supprimer cette tâche ?</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="confirmNo">Annuler</button>
+        <button class="btn-danger" id="confirmYes">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

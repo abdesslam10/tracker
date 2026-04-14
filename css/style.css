@@ -1,0 +1,526 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Daily Tracker — Style Google Sheets / Habit Tracker
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Variables ──────────────────────────────────────────────────────────── */
+:root {
+  --bg:           #f8f9fa;
+  --surface:      #ffffff;
+  --border:       #dadce0;
+  --border-light: #e8eaed;
+  --text:         #202124;
+  --text-sec:     #5f6368;
+  --blue:         #1a73e8;
+  --blue-light:   #e8f0fe;
+  --green:        #1e8e3e;
+  --green-bg:     #ceead6;
+  --green-fill:   #34a853;
+  --red:          #d93025;
+  --red-bg:       #fce8e6;
+  --header-bg:    #f1f3f4;
+  --col-today:    #e8f0fe;
+  --hover:        #f1f3f4;
+  --shadow:       0 1px 3px rgba(60,64,67,.15);
+  --font:         'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TOP BAR
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.3px;
+}
+
+.today-label {
+  font-size: 13px;
+  color: var(--text-sec);
+  background: var(--blue-light);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.streak {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e37400;
+  background: #fef7e0;
+  border: 1px solid #fdd663;
+  border-radius: 14px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   WEEK BAR
+   ══════════════════════════════════════════════════════════════════════════ */
+.week-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.week-nav {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 20px;
+  color: var(--text-sec);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s, border-color .12s;
+  line-height: 1;
+}
+.week-nav:hover { background: var(--hover); border-color: var(--text-sec); }
+
+.week-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 220px;
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   STATS BAR
+   ══════════════════════════════════════════════════════════════════════════ */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-sec);
+}
+
+.stat { font-weight: 500; }
+.stat-sep { color: var(--border); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TABLE — GRILLE PRINCIPALE
+   ══════════════════════════════════════════════════════════════════════════ */
+.table-wrap {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 16px 16px 32px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.grid {
+  width: 100%;
+  min-width: 620px;
+  max-width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+  overflow: hidden;
+  table-layout: auto;
+}
+
+/* ── En-tête ───────────────────────────────────────────────────────── */
+.grid thead th {
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sec);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  text-align: center;
+  height: 52px;
+  vertical-align: middle;
+}
+
+/* Colonne tâches — header */
+.grid thead th:first-child {
+  text-align: left;
+  padding-left: 14px;
+  width: 30%;
+  min-width: 220px;
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background: var(--header-bg);
+}
+
+/* Jours */
+.grid thead th .day-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--text-sec);
+}
+
+.grid thead th .day-num {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-top: 1px;
+}
+
+/* Colonne du jour actuel */
+.grid thead th.is-today {
+  background: var(--blue);
+  color: #fff;
+}
+.grid thead th.is-today .day-name { color: rgba(255,255,255,.85); }
+.grid thead th.is-today .day-num  { color: #fff; }
+
+/* ── Cellules du body ──────────────────────────────────────────────── */
+.grid tbody td,
+.grid tfoot td {
+  border: 1px solid var(--border);
+  text-align: center;
+  vertical-align: middle;
+  padding: 0;
+  height: 44px;
+  font-size: 13px;
+  transition: background .1s;
+}
+
+/* Première colonne — nom de la tâche */
+.grid tbody td:first-child {
+  text-align: left;
+  padding: 0 8px 0 0;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--surface);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.task-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 100%;
+}
+
+/* Drag handle / indicateur */
+.task-grip {
+  flex-shrink: 0;
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border);
+  font-size: 12px;
+  cursor: default;
+  user-select: none;
+}
+
+/* Nom (double-clic pour éditer) */
+.task-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 4px;
+  cursor: text;
+  white-space: normal;
+  word-break: break-word;
+  transition: background .1s;
+}
+.task-name:hover { background: var(--hover); }
+
+/* Input d'édition inline */
+.task-name-input {
+  width: 100%;
+  padding: 5px 6px;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  background: #fff;
+}
+
+/* Bouton supprimer */
+.task-del {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color .12s, background .12s;
+  opacity: 0;
+}
+.task-name-cell:hover .task-del { opacity: 1; }
+.task-del:hover { color: var(--red); background: var(--red-bg); }
+
+/* ── Cellules toggle (jours) ───────────────────────────────────────── */
+.cell-day {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.cell-day:hover {
+  background: var(--green-bg) !important;
+}
+
+/* Colonne du jour courant */
+.cell-day.is-today {
+  background: var(--col-today);
+}
+
+/* Cellule cochée */
+.cell-day.checked {
+  background: var(--green-fill);
+}
+
+.cell-day.checked::after {
+  content: '✓';
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.cell-day.checked.is-today {
+  background: var(--green-fill);
+}
+
+/* ── Ligne d'ajout ─────────────────────────────────────────────────── */
+.row-add td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--surface);
+}
+
+.add-btn {
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background .12s;
+}
+.add-btn:hover { background: var(--blue-light); }
+
+.add-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+}
+
+/* ── Footer — totaux ───────────────────────────────────────────────── */
+.grid tfoot td {
+  background: var(--header-bg);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-sec);
+}
+
+.grid tfoot td:first-child {
+  text-align: left;
+  padding-left: 14px;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--header-bg);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  font-size: 11px;
+}
+
+.grid tfoot .row-totals td.is-today {
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.total-frac {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* Totaux parfaits = vert */
+.total-frac.perfect {
+  color: var(--green);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MODAL CONFIRMATION
+   ══════════════════════════════════════════════════════════════════════════ */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+.confirm-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.confirm-box {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 24px;
+  width: 320px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.2);
+  transform: scale(.95);
+  transition: transform .2s;
+}
+.confirm-overlay.open .confirm-box { transform: scale(1); }
+
+.confirm-box p {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn-cancel, .btn-danger {
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .12s;
+}
+
+.btn-cancel {
+  background: var(--hover);
+  color: var(--text-sec);
+}
+.btn-cancel:hover { background: var(--border-light); }
+
+.btn-danger {
+  background: var(--red);
+  color: #fff;
+}
+.btn-danger:hover { background: #c5221f; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Desktop large — pleine largeur avec marge */
+@media (min-width: 900px) {
+  .table-wrap {
+    max-width: 100%;
+    padding: 16px 32px 32px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .topbar { padding: 10px 12px; }
+  .logo { font-size: 16px; }
+  .today-label { font-size: 11px; padding: 2px 8px; }
+  .streak { font-size: 12px; padding: 3px 10px; }
+  .week-label { font-size: 13px; min-width: 180px; }
+  .table-wrap { padding: 10px 8px 24px; }
+
+  .grid thead th:first-child { width: 130px; min-width: 120px; }
+  .grid thead th { height: 46px; }
+  .grid thead th .day-num { font-size: 16px; }
+  .grid tbody td, .grid tfoot td { height: 40px; }
+
+  .task-grip { width: 6px; }
+  .task-del { opacity: 1; } /* Toujours visible sur mobile */
+
+  .confirm-box { width: calc(100% - 32px); }
+}
+
+/* Touch — toujours montrer les boutons de suppression */
+@media (hover: none) {
+  .task-del { opacity: 1; }
+}

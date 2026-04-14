@@ -1,0 +1,37 @@
+# Netlify configuration pour Daily Tracker
+
+[build]
+  publish = "."
+  command = ""  # Pas de build step pour un site statique
+
+[env]
+  # Variables d'environnement pour Supabase
+  # Remplace par tes credentials Supabase
+  [env.production]
+    VITE_SUPABASE_URL = ""
+    VITE_SUPABASE_KEY = ""
+
+# Headers de sécurité
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Optimisation : cache les assets statiques
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
